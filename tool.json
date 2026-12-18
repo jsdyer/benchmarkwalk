@@ -1,16 +1,33 @@
 {
-  "id": "coolcode-tool-template",
-  "title": "CoolCode Tool Starter",
-  "description": "A browser-only example that trims lines and removes exact duplicates.",
-  "category": "security",
-  "tags": ["text", "lines", "duplicates"],
-  "icon": "scan-search",
-  "url": "/coolcode-tool-template/",
-  "source": "https://github.com/jsdyer/coolcode-tool-template",
+  "id": "benchmarkwalk",
+  "title": "Benchmark Walk",
+  "description": "Find a BC survey monument by its stamped marking, GCM number or coordinates, then compare nearby markers and save a field list.",
+  "category": "places",
+  "tags": [
+    "British Columbia",
+    "MASCOT",
+    "GeoNetBC",
+    "geodetic control",
+    "benchmark",
+    "survey monuments",
+    "map",
+    "tablet markings",
+    "GCM",
+    "Langley",
+    "Vancouver",
+    "Victoria",
+    "coordinates",
+    "GPS",
+    "GPX",
+    "walking"
+  ],
+  "icon": "map-pin",
+  "url": "/benchmarkwalk/",
+  "source": "https://github.com/jsdyer/benchmarkwalk",
   "hosting": "project",
   "access": "browser",
   "data_info": {
-    "mode": "local",
-    "detail": "The browser reads the text you paste and compares its lines."
+    "mode": "snapshot",
+    "detail": "Search a dated copy of British Columbia’s MASCOT Geodetic Control Monuments layer from GeoBC."
   }
 }

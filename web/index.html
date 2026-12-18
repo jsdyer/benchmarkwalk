@@ -1,40 +1,163 @@
 <!doctype html>
-<html lang="en-CA" data-theme="forest">
+<html lang="en-CA" data-theme="brass">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="description" content="{{DESCRIPTION}}">
-  <title>{{TITLE}} · CoolCode</title>
+  <title>Find BC survey monuments by tablet marking, GCM or location · CoolCode</title>
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./vendor/leaflet/leaflet.css">
   <link rel="stylesheet" href="./style.css">
   <script type="module" src="./app.mjs"></script>
   {{VISIT_COUNTER}}
 </head>
 <body data-tool-id="{{TOOL_ID}}">
   <a class="skip" href="#main">Skip to content</a>
-  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><a href="{{SOURCE_URL}}">Source &amp; instructions ↗</a></header>
+  <header><a href="https://coolcode.ca/">← CoolCode.ca</a><nav><a href="#notes">Sources</a><a href="{{SOURCE_URL}}">Code ↗</a></nav></header>
   <main id="main">
-    <h1>{{TITLE}}</h1>
-    <p class="intro">{{DESCRIPTION}}</p>
-    {{COMMITMENTS}}
-    <section aria-labelledby="example-title">
-      <h2 id="example-title">Remove duplicate lines</h2>
-      <p>Edit the city names or paste your own list, one item per line. The first copy of each line keeps its place.</p>
-      <p id="status" role="status" aria-live="polite">3 unique lines. 1 duplicate removed.</p>
-      <div class="panels">
-        <div><label for="input">Original lines</label><textarea id="input" rows="5" maxlength="100000" spellcheck="false" placeholder="Paste one item per line">Halifax
-Langley
-Halifax
-Vancouver</textarea></div>
-        <div><label for="output">Cleaned lines</label><textarea id="output" rows="5" readonly spellcheck="false">Halifax
-Langley
-Vancouver</textarea></div>
+    <div class="mast">
+      <div><h1>{{TITLE}}</h1>
+        <p class="intro">{{DESCRIPTION}}</p>
+        {{COMMITMENTS}}
       </div>
-      <div class="actions"><button id="sample" type="button">Restore example</button><button id="clear" type="button">Clear</button><button id="copy" type="button" hidden>Copy result</button></div>
-      <noscript><p>This tool needs JavaScript to process your text. The source is available above.</p></noscript>
+      <div class="edition">
+        <div class="kicker">BC · MASCOT</div><strong id="total">Survey monuments</strong>
+        <span><label for="edition">Captured</label> <select id="edition" aria-label="Capture date in UTC" disabled></select></span>
+      </div>
+    </div>
+    <section id="work" hidden aria-label="Look up a survey monument">
+      <div class="finder">
+        <form id="search" role="search" aria-label="Survey monuments">
+          <label for="query">Tablet marking, GCM number, place or latitude, longitude</label>
+          <div class="line">
+            <input type="search" id="query" autocomplete="off" spellcheck="false" placeholder="Try 88H4682 or 49.1856, -122.6753">
+            <select id="place" aria-label="Filter records by municipality label"></select>
+            <button id="find" class="primary">Find</button>
+          </div>
+        </form>
+        <button id="locate" type="button" aria-describedby="privacy" title="Your browser requests a position once. The coordinates stay in this tab.">◎ Use my location</button>
+      </div>
+      <nav id="presets" aria-label="Examples and sections"><span>Try</span><div id="choices"></div><a href="#streets">Street map</a><a href="#field" id="fieldLink">Field list</a></nav>
+      <div id="matches" hidden>
+        <div class="row"><strong id="matchCount"></strong><button id="dismiss">Close results</button></div>
+        <div id="results" class="tiles"></div>
+        <div id="resultPages" class="pager"></div>
+      </div>
+      <p id="message" role="status"></p>
+      <div class="spread">
+        <article id="detail" tabindex="-1" aria-label="Selected record">
+          <div id="noSelection" hidden><h2>No markers in this radius</h2><p id="nearest"></p><button id="jump">Centre on nearest record</button></div>
+          <div id="selection">
+          <div class="idline">
+            <span class="kicker" id="gcm"></span>
+            <a id="share" href="#">Copy marker link</a>
+          </div>
+          <div id="stamping">
+            <div id="brass" aria-hidden="true">
+              <svg viewBox="0 0 134 134" width="134" height="134">
+                <defs>
+                  <radialGradient id="alloy" fx="0.26" fy="0.12">
+                    <stop stop-color="#fff1b5"/><stop offset=".51" stop-color="#dba65f"/><stop offset=".9" stop-color="#ecbd76"/><stop offset="1" stop-color="#b88141"/>
+                  </radialGradient>
+                  <path id="arc" d="M20 67a47 47 0 0 1 94 0"/>
+                  <path id="bottom" d="M12 67a55 55 0 0 0 110 0"/>
+                </defs>
+                <circle cx="67" cy="67" r="65" fill="url(#alloy)" stroke="#825724" stroke-width="2"/>
+                <g stroke="#745023" fill="none">
+                  <circle cx="67" cy="67" r="60"/><circle cx="67" cy="67" r="42" stroke-dasharray="1 2"/>
+                  <path d="m67 38-14 23h28zM67 41v29m-19-16h38" stroke-width="1.5"/>
+                  <circle cx="67" cy="54" r="3"/>
+                </g>
+                <g fill="#553712" font-family="monospace" font-weight="bold" text-anchor="middle">
+                  <text font-size="10" letter-spacing="1.5"><textPath href="#arc" startOffset="50%">BENCHMARK WALK</textPath></text>
+                  <text font-size="10" letter-spacing="2"><textPath href="#bottom" startOffset="50%" id="stampId"></textPath></text>
+                  <text font-size="14" x="67" y="85" id="stampText"></text>
+                </g>
+              </svg>
+            </div>
+            <div><div class="kicker">Tablet marking</div><h2 id="mark"></h2><strong id="municipality"></strong><p id="offset"></p></div>
+          </div>
+          <div class="coordinate"><span id="coords"></span><button id="copy">Copy coordinates</button></div>
+          <div class="buttons">
+            <button class="primary" id="save">+ Field list</button>
+            <button id="centre">Centre here</button>
+          </div>
+          <div class="links">
+            <a id="record">BC record (GeoJSON) ↗</a>
+            <a id="osm">OpenStreetMap ↗</a>
+            <a id="names">Nearby BC place names →</a>
+          </div>
+          <p class="hint">The disc illustrates the listed marking. Condition and access are unknown. Stay off roads and private land. Leave markers undisturbed.</p>
+          <p id="feedback" role="status"></p>
+          </div>
+        </article>
+        <section id="plot" aria-label="Distance map">
+          <div class="row">
+            <h2 id="area"></h2>
+            <label>Radius <select id="radius"></select></label>
+          </div>
+          <p id="origin"></p>
+          <div id="chart"><canvas id="scope" role="img" aria-describedby="legend"></canvas></div>
+          <div id="legend"><span><i></i> Selected</span><span><i></i> Other records</span><span>True north ↑</span></div>
+          <p id="tip">Choose a point or use the list below. Distances are straight lines.</p>
+        </section>
+      </div>
+      <section id="streets">
+        <div class="street-intro">
+          <div>
+            <h2 id="streetTitle">Street map</h2>
+            <p>Optional. OpenStreetMap receives requests for the area around this public marker and wherever you pan. It does not receive your entered coordinates or GPS reading.</p>
+          </div>
+          <button id="mapToggle" aria-controls="streetView" aria-expanded="false">Load street map</button>
+        </div>
+        <div id="streetView" hidden>
+          <p id="streetNote"></p>
+          <div id="map" aria-label="OpenStreetMap and BC survey monuments"></div>
+          <p id="streetError" role="status"></p>
+          <p><a href="https://www.openstreetmap.org/fixthemap">Report a street map issue</a> · Marker data from BC MASCOT. A path on the map does not establish public access.</p>
+        </div>
+      </section>
+      <div class="below">
+        <section id="local">
+          <div class="row"><h2>Nearest first</h2><button id="areaCsv">Area CSV ↓</button></div>
+          <p>Distance and initial true bearing from the plot centre. Coincident marks may overlap.</p>
+          <div id="neighbours" class="tiles"></div>
+          <div id="pages" class="pager"></div>
+        </section>
+        <section id="field">
+          <div class="row"><h2>Field list <span id="savedCount"></span></h2><button id="print">Print</button></div>
+          <p id="empty">Add markers as you explore. Save a copy before you close this tab or change editions.</p>
+          <ol id="saved"></ol>
+          <div class="buttons"><button id="csv">List CSV ↓</button><button id="gpx">GPX points ↓</button></div>
+          <p>Waypoints only. Check safe public access independently before setting out.</p>
+        </section>
+      </div>
     </section>
+    <p id="load" role="status">Loading the BC survey monument directory…</p>
+    <noscript><p>Enable JavaScript to use the plot or search by GCM number on GeoNetBC below.</p></noscript>
     <!-- common-use-links -->
-    <aside aria-label="Privacy"><strong>Stays on your device.</strong> The browser processes your text in this tab. Reloading clears it.</aside>
+    <aside id="notes">
+      <h2>Reading a monument</h2>
+      <div class="notes">
+        <div>
+          <p>A geodetic control monument (GCM) is a survey reference point. A number or letters on its tablet can match several records. Compare the GCM and location. “No marking” is a catalogue value.</p>
+          <p>Try <a href="?gcm=415133">88H4682</a> in Langley Township. Select a 500 m radius to compare records with a smaller area. Check GCM 415133 at <a href="https://geonetbc.gov.bc.ca/geonetbc/search/basic">GeoNetBC</a> for the official details.</p>
+          <p>For compass bearings, check <a href="https://coolcode.ca/magneticnorth/">Magnetic North</a>. The plot uses true north.</p>
+        </div>
+        <div>
+          <p><a href="https://catalogue.data.gov.bc.ca/dataset/mascot-geodetic-control-monuments">BC MASCOT Geodetic Control Monuments</a> · <a id="manifest" href="https://open.canada.ca/data/en/dataset/33ab290a-5e0d-4c20-9772-78d5a81dc8f7">Source details</a></p>
+          <p>The date marks the layer download. Individual points may be decades older. Labels include Rural and some points extend beyond BC. Locations are approximate. This tool is unsuitable for surveying, boundaries or navigation.</p>
+          <p>Coordinates come from the BC point geometry in EPSG:4326. We use great-circle distance with a 6,371,008.8 m Earth radius. A result on a road or private land does not grant access.</p>
+        </div>
+        <div>
+          <p id="privacy"><strong>Location is optional.</strong> Your browser may use its location provider if you grant permission. Searches, your position and the field list stay in this tab. The browser requests the full BC directory.</p>
+          <p>Links to BC or OpenStreetMap send the selected public record number or point when opened. The marker link includes the record and edition only.</p>
+          <p>Contains information licensed under the <a href="https://pub.data.gov.bc.ca/license/OGL-vbc2.0.pdf">Open Government License – British Columbia</a>.</p>
+        </div>
+      </div>
+    </aside>
   </main>
-  <footer>Part of <a href="https://coolcode.ca/">the CoolCode collection</a>. {{ISSUE_LINK}}</footer>
+  <footer>By Jeffrey Dyer · <a href="https://coolcode.ca/">CoolCode.ca</a> · {{ISSUE_LINK}}</footer>
 </body>
 </html>

@@ -1,0 +1,2 @@
+# Preserve the verified Leaflet distribution bytes.
+web/vendor/leaflet/* -text whitespace=-cr-at-eol,-blank-at-eol,-blank-at-eof

@@ -1,0 +1,13 @@
+{
+  "editions": ["2026-12-18"],
+  "examples": [
+    { "label": "Langley", "gcm": 415133 },
+    { "label": "Vancouver", "gcm": 813733 },
+    { "label": "Victoria", "gcm": 682468 },
+    { "label": "Prince George", "gcm": 864488 }
+  ],
+  "radii": [250, 500, 1000, 2000, 5000, 10000, 25000],
+  "defaultRadius": 1000,
+  "pageSize": 8,
+  "tiles": "https://tile.openstreetmap.org/{z}/{x}/{y}.png"
+}

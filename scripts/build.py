@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
 """Build a browser tool using Python's standard library; no network required."""
+from datetime import date
+from hashlib import sha256
 from html import escape
 import json
 from pathlib import Path
@@ -8,6 +10,7 @@ import shutil
 import tempfile
 from urllib.parse import urlsplit
 
+from capture import ENDPOINT, LICENCE, NOTICE
 from navigation import finish_navigation
 from search_metadata import add_search_metadata
 
@@ -72,7 +75,40 @@ def is_coolcode(tool):
             and tool["source"].rstrip("/") == f"https://github.com/jsdyer/{slug}")
 
 
-def render_page(page, tool, asset_prefix):
+def editions(web):
+    """Fail closed on a damaged edition before publishing an offline build."""
+    config = json.loads((web / "config.json").read_text())
+    if not config["editions"] or not config["radii"] or config["defaultRadius"] not in config["radii"]:
+        raise ValueError("Choose an edition and a default radius")
+    if (not 1 <= config["pageSize"] <= 100 or any(type(x) is not int or x <= 0 for x in config["radii"])
+            or not config["tiles"].startswith('https://')):
+        raise ValueError("Invalid list, radius or tiles configuration")
+    for i, day in enumerate(config["editions"]):
+        if date.fromisoformat(day).isoformat() != day:
+            raise ValueError("Use UTC dates for editions")
+        folder = web / 'editions' / day
+        meta = json.loads((folder / 'manifest.json').read_bytes())
+        content = (folder / 'marks.json').read_bytes()
+        if (meta["date"] != day or meta["count"] <= 0
+                or sum(meta["totals"]) != meta["count"]
+                or sum(p["rows"] for p in meta["pages"]) != meta["count"]
+                or meta["endpoint"] != ENDPOINT or meta["licence"] != LICENCE
+                or meta["attribution"] != NOTICE
+                or sha256(content).hexdigest() != meta["dataSha256"]):
+            raise ValueError(f"Recheck the BC capture for {day}")
+        if i == 0:
+            ids = {row[0] for row in json.loads(content)}
+            if len(ids) != meta["count"] or any(x["gcm"] not in ids for x in config["examples"]):
+                raise ValueError("Check GCM count and configured examples")
+            newest = meta
+    catalogue = "https://catalogue.data.gov.bc.ca/dataset/mascot-geodetic-control-monuments"
+    return {"@type":"Dataset", "@id":catalogue, "url":catalogue,
+            "name":"MASCOT Geodetic Control Monuments", "license":LICENCE,
+            "creator":{"@type":"Organization","name":"Government of British Columbia"},
+            "description":f'British Columbia geodetic control points with tablet markings and municipality labels. The {newest["date"]} UTC extract contains {newest["count"]:,} records.'}
+
+
+def render_page(page, tool, asset_prefix, datasets=()):
     page = page.replace("{{ASSET_PREFIX}}", asset_prefix)
     for token, key in {"TITLE": "title", "DESCRIPTION": "description", "TOOL_ID": "id", "SOURCE_URL": "source"}.items():
         placeholder = "{{" + token + "}}"
@@ -93,7 +129,7 @@ def render_page(page, tool, asset_prefix):
         page = page.replace(placeholder, markup if on_coolcode else "")
     if re.search(r"\{\{[A-Z_]+\}\}", page):
         raise ValueError("Unresolved template placeholder in web/index.html")
-    return add_search_metadata(page, tool)
+    return add_search_metadata(page, tool, category="EducationalApplication", datasets=datasets)
 
 
 def build(root=ROOT):
@@ -115,7 +151,7 @@ def build(root=ROOT):
         if common and marker not in page:
             raise ValueError("Add the common-use-links marker to the main page")
         page = page.replace(marker, f'<nav aria-label="Common uses">{links}</nav>' if common else "")
-        index.write_text(render_page(page, tool, "./"), encoding="utf-8")
+        index.write_text(render_page(page, tool, "./", [editions(web)]), encoding="utf-8")
         for entry in common:
             directory = stage / entry["slug"]
             if directory.exists():

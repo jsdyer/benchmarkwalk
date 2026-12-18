@@ -1,229 +1,66 @@
-# CoolCode browser tool template
+# Benchmark Walk
 
-A starting point for independent tools at `coolcode.ca/<repo>/`: a working local-text
-example, responsive UI, Python standard-library build, Node tests, PR checks and Pages
-publication. No npm install is needed.
-
-## Using the example
+[Find a British Columbia survey monument](https://coolcode.ca/benchmarkwalk/) by its tablet marking, geodetic control monument (GCM) number, municipality label or a pair of decimal coordinates. By Jeffrey Dyer.
 
 <!-- coolcode:guide -->
-The page opens with four city names and three cleaned lines. Edit the repeated Halifax entry to see the result change, or replace the example with your own list.
+Try 88H4682 in Langley Township. The December 18, 2026 layer places GCM 41210 about 147 m southwest of GCM 415133. Compare the 500 m and 1 km circles, inspect a neighbour and save both records in your field list. Export the points as CSV or GPX before leaving the tab. A point in the catalogue does not establish its condition or public access.
 <!-- /coolcode:guide -->
 
-For a real tool, replace this paragraph with one or two plain-text sentences
-about an example, a limit or how to interpret the results. Keep the source,
-coverage, refresh behaviour and a worked example in this README as appropriate.
-When updating a tool, revise any details its behaviour has changed and keep the
-homepage's shorter data-source sentence in `tool.json` accurate.
-The hub imports the marked note into the catalogue README.
+## Explore
 
-## One-time template setup
+- [Langley Township](https://coolcode.ca/benchmarkwalk/?gcm=415133&edition=2026-12-18), [Vancouver](https://coolcode.ca/benchmarkwalk/?gcm=813733&edition=2026-12-18) and [Victoria](https://coolcode.ca/benchmarkwalk/?gcm=682468&edition=2026-12-18) open specific GCMs. The illustrated brass disc shows the recorded lettering. The physical monument may look different. Some points have no marking, and the same marking can appear on many points.
+- Search ignores capitalization, spaces, hyphens and periods. Select a municipality to filter the directory or narrow a text search. Enter **GCM 26** for an exact number. Enter **49.1856, -122.6753** for a new centre. Coordinate and device searches cover all labels, including Rural. The radius always covers all points regardless of municipality.
+- Numbered points correspond to the visible page of the nearest list. Distinct GCMs can share a coordinate. Use the list when points overlap. **Centre here** moves the plot. The circle includes its centre. Larger radii may include many records. **Area CSV** exports the whole circle in distance order.
+- The optional street map shows a separate circle of the chosen radius around the selected public record. The gold point is the selection. Changing the plot selection or radius closes the map. Zoom or pan for context. The map does not search the new area as you pan.
+- Add records to the field list and print it, download a CSV or save GPX 1.1 waypoints. Keep tablet markings as text when importing a CSV so leading zeros survive. Potential formula prefixes in spreadsheet text get a protective apostrophe. GPX exports have no routes. Check safe public access independently. Leave markers untouched. These are approximate locations for exploring records, unsuitable for navigation, surveying or establishing boundaries.
+- **Copy marker link** shares the selected GCM and edition. Open **BC record** for the current raw GeoJSON from the publisher. At [GeoNetBC](https://geonetbc.gov.bc.ca/geonetbc/search/basic) search for the GCM to look up the official details. **Nearby BC place names** prepares a 10 km lookup in the companion tool.
 
-Enable **Settings → General → Template repository** here. This repository does not
-need Pages enabled: its workflow builds/tests but intentionally skips deployment.
-New copies also skip deployment until `scripts/init.py` sets the tool ID to match
-their repository name. This lets you create the repo before configuring Pages.
+## Source and reproducibility
 
-## Start a new tool
+[Province of British Columbia, MASCOT Geodetic Control Monuments](https://catalogue.data.gov.bc.ca/dataset/mascot-geodetic-control-monuments) via the public BC Geographic Warehouse WFS layer `pub:WHSE_REFERENCE.MASCOT_GEODETIC_CONTROL`. [Federal catalogue mirror](https://open.canada.ca/data/en/dataset/33ab290a-5e0d-4c20-9772-78d5a81dc8f7). Contains information licensed under the [Open Government License – British Columbia](https://pub.data.gov.bc.ca/license/OGL-vbc2.0.pdf). This independent project is unaffiliated with the Province.
 
-1. Select **Use this template → Create a new repository**, choose owner `jsdyer`,
-   a unique lowercase name such as `my-tool`, and public visibility.
-2. Clone the new repository. Use Python 3.12+ and Node 24+.
-3. Set the identity, using a slug that matches the repository name:
+On December 18, 2026 between 06:18:07 and 06:18:27 UTC the service reported 63,473 matched features. We retained all 63,473 IDs, including coincident positions, in seven ascending pages. The [manifest](web/editions/2026-12-18/manifest.json) gives the page URLs, service timestamps, counts, hashes and ID ranges. The date describes the capture. Conditions may have changed and individual observations may be much older. The live service can change between requests. A current record may differ from the saved copy.
+
+Each [packed row](web/editions/2026-12-18/marks.json) contains GCM_NUMBER, TABLET_MARKING, the index of MUNICIPALITY_NAME in manifest.places, latitude and longitude. Only padding is stripped from text. WFS 1.0.0 supplies Point geometry in EPSG:4326, with longitude first. We reverse that order for the directory and retain the supplied geometry precision. Decimal displays use six places for convenience. No precision or access guarantee is implied. Some points extend beyond the provincial boundary. Of 58 different published labels, one is RURAL, covering 37,164 records. Municipality labels do not delineate legal boundaries.
+
+For example, [GCM 415133](https://openmaps.gov.bc.ca/geo/pub/wfs?service=WFS&version=1.0.0&request=GetFeature&typeName=pub:WHSE_REFERENCE.MASCOT_GEODETIC_CONTROL&outputFormat=json&srsName=EPSG:4326&CQL_FILTER=GCM_NUMBER=415133) has marking 88H4682 and coordinates (49.18560926, −122.67533479). The 500 m circle includes 415133, 41210, 379230 and 872291. A 1 km circle includes 29. To reproduce either count, evaluate the haversine distance between the centre and every point using mean Earth radius 6,371,008.8 m and include distances at or below the radius before rounding. The plot uses distance multiplied by the sine and cosine of the initial true bearing for east and north offsets. At the centre the bearing is undefined. These are straight-line comparisons. Walking distances can be very different.
+
+The published Langley Township label occurs 1,364 times across the layer. Within 49.11–49.21° N and 122.56–122.69° W, filtering the returned positions gives 574 records, 457 carrying that label. The tool reads the full layer and checks actual point positions because service-side bounding-box searches can include positions beyond a requested rectangle.
+
+## Privacy and map credits
+
+The app requests the complete dated layer from CoolCode and searches locally. No API key is required. Search text, coordinate input and field list are never uploaded or placed into a shared link. No browser storage is used for the list. Reloading or switching editions clears it. The optional one-shot device request may use the browser's own location provider. The app does not send that reading to the map service. Standard CoolCode navigation and aggregate counting use the tool identity.
+
+Opening a record or map link sends the public ID or public marker location to the destination. Only **Load street map** starts in-page tile requests. The visible area near the selected public monument and subsequent pans or zooms can disclose an approximate location to OpenStreetMap. Tile requests include the normal browser origin and IP address. Map failure leaves the local plot and records available.
+
+Street map © [OpenStreetMap contributors](https://www.openstreetmap.org/copyright). Use the [OSM tile policy](https://operations.osmfoundation.org/policies/tiles/). No bulk requests, prefetching, offline tile storage or cache bypass. [Leaflet 1.9.4](https://leafletjs.com/) is bundled under its [BSD 2-Clause licence](web/vendor/leaflet/LICENSE). [Distribution hashes](web/vendor/leaflet/PROVENANCE.json) are checked during tests.
+
+## Expand or customize
+
+Edit [web/config.json](web/config.json). The first edition opens by default. Add an example with a label and an existing numeric GCM, such as 938233 for Kelowna. The first available example is the starting record for that edition. Examples absent from an older capture are skipped. Set radii in metres and choose one as defaultRadius. pageSize controls the paged lists. The tiles setting can select a compatible authorized endpoint. For a different provider, also update the attribution, notices and tests.
+
+The dated snapshot has no scheduled refresh or new credentials. To review a replacement, use a new, empty scratch path outside the project. Python's standard library is sufficient. The importer checks the coordinate order, returned and matched counts, IDs and page ordering, UTC dates and geometry. It refuses to overwrite an existing edition.
 
 ```sh
-python3 scripts/init.py my-tool --title "My Tool" --description "Describe what this tool does." --theme clay
+scratch=$(mktemp -d)
+python3 scripts/capture.py "$scratch/raw"
+python3 scripts/capture.py "$scratch/raw" --replay --output "$scratch/check"
 ```
 
-Choose a starting palette that suits the subject and varies the look of neighbouring tools.
-`clay` uses warm terracotta, `orchid` uses lavender, `cobalt` pairs blue with gold,
-and `lagoon` pairs deep teal with coral. Clay, orchid and the original `forest` adapt to
-dark mode. Cobalt and lagoon stay dark. Omitting `--theme` preserves the current choice.
-You can also edit `data-theme` directly on the HTML element. Replace the example layout
-and customize the palette in `web/style.css`. Check populated results, labels, focus and
-print output. Give each chart a text equivalent and distinguish series beyond colour.
+Compare the two editions' manifest totals, municipalities, page ranges, sample records and geometry. Check against the publisher and investigate losses before release. Add the reviewed date at the beginning of config.editions. Keep older folders and configuration entries for pinned links. Update any affected examples, notes and tests. Only the packed files belong in the repository.
 
-Review the category, tags and icon in `tool.json`. `access: "browser"` tells the main
-catalogue that the tool works immediately without installation. `--owner` supports a different
-GitHub owner, but only projects owned by `jsdyer` inherit the CoolCode domain.
+## Test and publish
 
-4. Replace the example in `web/` and its tests. Open the real tool at a phone width. Can a
-   first-time visitor tell what is shown and try the main action? On a map, put the
-   selected place, meaning of the markers and observation date beside the map. On a
-   calculator, a labelled editable example can show the inputs and their result together.
-   If the tool needs the visitor’s own file or a live lookup, identify the input and what
-   they will get before asking for it. Update the privacy explanation, source attribution
-   and README for the finished tool. Keep the commitments link near the introduction on
-   the main page and each common-use page. Publish source and date details beside
-   data-backed results. Label external lookups and explain which inputs they send.
-5. Test and preview:
+Use Python 3.12 and Node 24. The build and unit tests are offline. Browser setup needs network access once. Browser tests block external requests including OSM, verify failure handling and use a simulated position.
 
 ```sh
 node --test tests/*.test.mjs
 python3 -m unittest discover -s tests -v
 python3 scripts/build.py
-python3 -m http.server 8000 --directory dist
-```
-
-Open `http://localhost:8000/`. The example trims lines, skips blanks and removes exact
-duplicates, preserving first-seen order and capitalization. It processes the text in tab memory. Update that explanation if your app behaves differently.
-
-CI also tests the browser flow and mobile layout at a project subpath. Replace the
-sample assertions in `tests/browser_smoke.py` when implementing your own UI. To run
-that check locally (optional for ordinary preview):
-
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
 python3 -m pip install -r tests/browser-requirements.txt
-python3 -m playwright install --with-deps chromium
+python3 -m playwright install chromium
 python3 tests/browser_smoke.py
-```
-
-Playwright is a test-only dependency; the app and its static build do not use it.
-
-## Expand or customize
-
-Every implemented tool should replace this section with its actual configuration
-path and a working example. A small `config.json` can hold default entities,
-query presets, source choices and request limits. Those defaults should be useful
-starting points, while visitors can enter other valid inputs whenever the source
-supports them. Keep provider limits explicit and separate from the starter list.
-
-Derive counts, filters and item validation from the current data. Do not require
-exactly the initial number of items. Add a test that expands the configuration,
-and keep historical captures readable when their coverage differs from today's
-watchlist. Display the selected capture date accurately.
-
-Document which changes need only a normal code push and which also need a data
-refresh. Include the refresh command or exact GitHub workflow and input, followed
-by the publication step. A successful code build need not mean a new collection
-has been fetched. The starter itself has no external collection or refresh.
-
-## Navigation on public pages
-
-Every public page that can be opened directly should show the current tool
-home link and the CoolCode search box. This includes results, records, maps,
-guides and source notes. Keep ordinary HTML links usable without JavaScript.
-
-Run all page generators before `finish_navigation(stage)`. For initialized
-CoolCode projects this adds the finder alone where neither shared bundle
-already supplies it. It leaves visit counting unchanged. Redirects and HTML
-fragments are skipped. Mark isolated inputs, embed-only documents and
-standalone exports with `data-no-coolcode-layout` on the body and leave out
-shared scripts there. Shared navigation hides in frames and print. Verify
-one nested URL on the published site, including keyboard use and mobile width.
-
-## Publish and register
-
-When the actual tool is ready, in the **new tool repository** set **Settings → Pages → Build and deployment →
-Source → GitHub Actions**. Push to `main`, or manually run **Browser tool · Check and
-publish** after enabling Pages. If the initial deployment ran before Pages was enabled,
-enable it and rerun. PRs only check/build and provide a downloadable preview artifact.
-
-Keep `{{VISIT_COUNTER}}` in the page head and `{{ISSUE_LINK}}` in the footer when replacing the starter UI. The build enables these for initialized CoolCode repositories. The shared counter records aggregate opens on coolcode.ca by public tool ID. Toolbox inputs and URL parameters are excluded. The issue link opens a reporting form with the tool already selected.
-
-Keep app-owned asset paths and module imports relative. Check `https://coolcode.ca/my-tool/`.
-Do not add a CNAME or set `coolcode.ca` as this project's custom domain; the account
-site supplies it. Only successful `main` builds deploy.
-
-After verifying the app, copy the reviewed object from `tool.json` into `data/tools.json`
-in [the main site](https://github.com/jsdyer/jsdyer.github.io). Each tool still builds
-independently. The hub generates the visitor Worker ID list, watchdog targets and sitemap; deploy and verify the affected services before considering the release complete. Update the hub record when listing metadata changes; the hub is the
-authority for discovery. Every change must follow the [mandatory lifecycle](https://github.com/jsdyer/jsdyer.github.io/blob/main/docs/tool-lifecycle.md). App-only changes may leave integrations unchanged, but this must be checked; documentation, source fields, schedules and registration changes also require the hub update.
-
-The main site separates **Use in your browser** from **Install yourself**. An app
-that asks for a file is still a browser tool. Standalone Linux packages should start
-in their own repositories with their own build/release workflow, rather than copying
-this browser-only scaffold. Their hub record uses `access: "install"`, links to an
-installation guide, and includes `requirements`.
-
-## Files
-
-| Path | Purpose |
-| --- | --- |
-| `tool.json` | Page metadata and a ready-to-copy catalogue record |
-| `web/` | HTML, responsive CSS, DOM interactions and separate model logic |
-| `scripts/build.py` | Escape metadata and build `web/` into `dist/` |
-| `scripts/init.py` | Set a new project's identity |
-| `scripts/add_schedule_guard.py` | Add an opt-in guard for explicitly selected scheduled collectors |
-| `tests/` | Application and builder tests |
-| `.github/workflows/pages.yml` | Check PRs and publish successful main builds |
-| `AGENTS.md` | Instructions for future coding work |
-
-Namespace optional storage as `coolcode:<tool-id>:<key>`; CoolCode paths share a
-browser origin. Don't save pasted text/uploads by default. Document external APIs
-and send only the information needed for the selected action. Never embed secrets.
-
-Scheduled refresh is opt-in. Validate source data before deploying, display its date,
-and preserve the last good deployment on failure. Public-repository schedules can
-stop after 60 days without repository activity.
-
-When adding a collector with `on.schedule`, also keep `workflow_dispatch` available
-for the independent Linux server scheduler. Generate a separate schedule guard,
-listing every scheduled collector in the repository:
-
-```sh
-python3 scripts/add_schedule_guard.py --repository jsdyer/my-tool .github/workflows/pages.yml
-```
-
-Replace the repository and workflow paths with the real values. Review the generated
-allowlist, commit `.github/workflows/schedule-guard.yml`, and verify its first push
-run. Re-run the command with the complete list when adding, renaming or removing a
-collector. The guard runs weekly, independently of collector failures, and calls
-GitHub's enable-workflow API for those paths and itself. It restores workflows
-disabled for inactivity and preserves manually disabled workflows. It does not
-fetch data, create dummy commits or change source/check timestamps.
-
-This is an interim mitigation: GitHub does not document active-workflow renewal as
-a permanent exemption, and scheduled runs can be delayed or dropped. Register the
-collector and its freshness expectations in the independent server scheduler too.
-Document its real data check, collection and publication steps in the tool README.
-The starter has no scheduled collector and therefore ships no recurring guard job.
-
-Templates don't propagate future edits automatically. Adopt fixes explicitly and
-consider a versioned reusable workflow once several tools confirm the shared process.
-Choose and add the intended software license before distributing a new project.
-
-## Search metadata
-
-Initialize the page title with a concise task phrase, while keeping the creative
-app name in `--title`:
-
-```sh
-python3 scripts/init.py line-cleaner --title "Line Cleaner" --description "Trim lines and remove exact duplicates in your browser." --search-title "Trim Lines & Remove Duplicates"
-```
-
-The build adds static `WebApplication` JSON-LD, a free CAD offer and social metadata.
-For initialized jsdyer tools it also adds the canonical CoolCode URL. Forks and the
-uninitialized template do not claim a CoolCode canonical. Review the application
-category in `scripts/build.py` when adapting the tool; the starter is a utility.
-Do not invent ratings or reviews. Search markup does not guarantee a rich result.
-
-For a saved public dataset, pass Dataset objects to `add_search_metadata` from the
-app builder, with actual source attribution, licence, coverage and download URLs.
-Derive counts and dates from the same snapshot used by the app and show those details
-on the page. Keep source edition, retrieval and page-build time distinct. Omit an
-unknown source modification date instead of setting it to the current build time.
-Read the hub's `docs/search-discovery.md` for the release checklist.
-
-## Publish a preconfigured common-use page
-
-Choose a task that works on arrival. Give it its own HTML title, heading, short description, and a starting result a visitor can change. The starter can build reviewed pages from a repository-level `common-pages/` directory. The optional example under `examples/` cleans a duplicate city list and shows the original and cleaned values in its first HTML response.
-
-To preview the example with the starter application:
-
-```sh
-cp -r examples/common-pages common-pages
-python3 scripts/build.py
 python3 -m http.server 8000 --directory dist
 ```
 
-Open `http://localhost:8000/remove-duplicate-cities/` and edit the list. New tools can use their own calculator, filters and source data in place of this example. For each published page:
-
-1. Add its directory slug, task title and description to `common-pages/manifest.json` and its HTML to `common-pages/<slug>.html`. The builder accepts one lowercase slug per page.
-2. Reference shared assets through `{{ASSET_PREFIX}}` in that HTML, retain the root tool ID and reporting placeholders, and use relative links within the tool. The builder generates that page's canonical and social metadata. The primary landing page keeps its existing search title. The root page's `<!-- common-use-links -->` marker renders links to the configured pages.
-3. Test the working preset from its actual directory. Check its static result, editable inputs, canonical, assets and stats ID. A tool that generates its own pages can perform these same checks in its custom builder.
-4. Add a matching entry to the existing tool's hub record in `data/tools.json`, for example `"use_cases": [{"title": "Remove duplicate cities from a list", "path": "remove-duplicate-cities/"}]`. Push the working app, verify the public URL, then publish its catalogue and sitemap entry.
-
-The default build publishes only the main tool. Publishing an example requires explicitly copying or authoring its definitions. Keep personal inputs and transient combinations out of common-use URLs.
+Set GitHub Pages to GitHub Actions. Commit the reviewed source, manifests and records without dist or private files. Verify the outgoing Git author and committer identities, push to main and check the Pages workflow. Verify the published example, downloads and optional map at phone and desktop widths. Follow the [CoolCode lifecycle](https://github.com/jsdyer/jsdyer.github.io/blob/main/docs/tool-lifecycle.md) for the catalogue, guides, operations inventory, snapshot review, Worker and sitemap.
